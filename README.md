@@ -4,20 +4,15 @@ This repository contains the **Terraform** Infrastructure as Code (IaC) for the 
 
 ---
 
-## What is Terraform? (Beginner's Guide)
+## Overview
 
-**Terraform** is a tool that lets you create, update, and delete cloud infrastructure (servers, databases, networks, firewalls) using **code** instead of clicking around in the AWS Console.
+Terraform provisions and manages the AWS infrastructure for **Yamaha MyBenefits** declaratively. Infrastructure state is stored remotely in **AWS S3** with **DynamoDB** state locking so all environments remain isolated, auditable, and safe for team collaboration.
 
-- **Why use it?**
-  - **Repeatable:** You can spin up identical `dev`, `test`, `stage`, and `prod` environments without manual mistakes.
-  - **Version Controlled:** Every infrastructure change is tracked in Git.
-  - **State Management:** Terraform remembers what it created in a **state file** (`terraform.tfstate`). We store this state remotely in **AWS S3** with **DynamoDB locking** so team members don't overwrite each other's changes.
-
-### Basic Terraform Workflow
-1. `terraform init` — Downloads the AWS provider plugins and connects to the remote S3 state.
-2. `terraform plan` — Shows a preview of what AWS resources will be created, changed, or destroyed (safe, makes no changes).
-3. `terraform apply` — Actually creates/updates the resources in AWS.
-4. `terraform destroy` — Deletes all resources in that environment.
+### Standard Workflow
+1. `terraform init` — Initializes provider plugins and connects to the remote S3 backend.
+2. `terraform plan` — Generates an execution preview without modifying any AWS resources.
+3. `terraform apply` — Applies the planned infrastructure changes.
+4. `terraform destroy` — Tears down all resources in the targeted environment.
 
 ---
 
@@ -112,4 +107,17 @@ terraform -chdir=environments/dev init
 terraform -chdir=environments/dev plan
 terraform -chdir=environments/dev apply
 ```
-To deploy `test`, `stage`, or `prod`, replace `dev` with the environment name.
+To deploy `test`, `stage`, or `prod`, replace `dev` with the target environment name.
+
+---
+
+## How to Modify Infrastructure
+
+1. **Changing environment sizing or settings** (e.g., instance class, task count, log retention):
+   - Edit `environments/<env>/terraform.tfvars` for the target environment.
+2. **Adding or updating AWS resources** (e.g., a new alarm, queue, or security rule):
+   - Update the relevant module under `modules/<module>/main.tf`.
+   - If new inputs or outputs are added, wire them in `environments/<env>/main.tf` and `environments/<env>/outputs.tf`.
+3. **Validating changes before applying**:
+   - Run `terraform fmt -check -recursive` to verify formatting.
+   - Run `terraform -chdir=environments/<env> plan` to review the exact diff before running `apply`.
