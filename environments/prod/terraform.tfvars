@@ -1,0 +1,13 @@
+aws_region             = "ap-northeast-1"
+env                    = "prod"
+vpc_cidr               = "10.40.0.0/16"
+azs                    = ["ap-northeast-1a", "ap-northeast-1c", "ap-northeast-1d"]
+single_nat_gateway     = false
+ecs_cpu                = 1024
+ecs_memory             = 2048
+ecs_desired_count      = 3
+db_instance_class      = "db.r6g.large"
+db_multi_az            = true
+db_deletion_protection = true
+redis_node_type        = "cache.r6g.large"
+log_retention_days     = 90

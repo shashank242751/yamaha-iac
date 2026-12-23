@@ -1,0 +1,13 @@
+aws_region             = "ap-northeast-1"
+env                    = "test"
+vpc_cidr               = "10.20.0.0/16"
+azs                    = ["ap-northeast-1a", "ap-northeast-1c"]
+single_nat_gateway     = true
+ecs_cpu                = 256
+ecs_memory             = 512
+ecs_desired_count      = 1
+db_instance_class      = "db.t4g.micro"
+db_multi_az            = false
+db_deletion_protection = false
+redis_node_type        = "cache.t4g.micro"
+log_retention_days     = 14

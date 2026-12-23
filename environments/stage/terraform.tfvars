@@ -1,0 +1,13 @@
+aws_region             = "ap-northeast-1"
+env                    = "stage"
+vpc_cidr               = "10.30.0.0/16"
+azs                    = ["ap-northeast-1a", "ap-northeast-1c"]
+single_nat_gateway     = false
+ecs_cpu                = 512
+ecs_memory             = 1024
+ecs_desired_count      = 2
+db_instance_class      = "db.t4g.small"
+db_multi_az            = true
+db_deletion_protection = false
+redis_node_type        = "cache.t4g.small"
+log_retention_days     = 30
