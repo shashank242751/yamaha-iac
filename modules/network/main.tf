@@ -102,6 +102,17 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private[var.single_nat_gateway ? 0 : count.index].id
 }
 
+resource "aws_route_table" "database" {
+  vpc_id = aws_vpc.this.id
+  tags   = merge(var.tags, { Name = "${var.name_prefix}-db-rt" })
+}
+
+resource "aws_route_table_association" "database" {
+  count          = length(var.azs)
+  subnet_id      = aws_subnet.database[count.index].id
+  route_table_id = aws_route_table.database.id
+}
+
 resource "aws_db_subnet_group" "this" {
   name       = "${var.name_prefix}-db-subnets"
   subnet_ids = aws_subnet.database[*].id

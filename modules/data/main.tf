@@ -61,19 +61,25 @@ resource "aws_db_instance" "postgres" {
   backup_retention_period     = var.db_multi_az ? 7 : 1
   deletion_protection         = var.db_deletion_protection
   skip_final_snapshot         = !var.db_deletion_protection
+  final_snapshot_identifier   = var.db_deletion_protection ? "${var.name_prefix}-pg-final-snapshot" : null
   tags                        = var.tags
 }
 
-resource "aws_elasticache_cluster" "redis" {
-  cluster_id           = "${var.name_prefix}-redis"
-  engine               = "redis"
-  engine_version       = "7.1"
-  node_type            = var.redis_node_type
-  num_cache_nodes      = 1
-  parameter_group_name = "default.redis7"
-  subnet_group_name    = var.redis_subnet_group_name
-  security_group_ids   = [aws_security_group.redis.id]
-  tags                 = var.tags
+resource "aws_elasticache_replication_group" "redis" {
+  replication_group_id       = "${var.name_prefix}-redis"
+  description                = "${var.name_prefix} Redis replication group"
+  engine                     = "redis"
+  engine_version             = "7.1"
+  node_type                  = var.redis_node_type
+  num_cache_clusters         = var.db_multi_az ? 2 : 1
+  automatic_failover_enabled = var.db_multi_az
+  at_rest_encryption_enabled = true
+  transit_encryption_enabled = true
+  kms_key_id                 = aws_kms_key.data.arn
+  parameter_group_name       = "default.redis7"
+  subnet_group_name          = var.redis_subnet_group_name
+  security_group_ids         = [aws_security_group.redis.id]
+  tags                       = var.tags
 }
 
 resource "aws_s3_bucket" "assets" {
@@ -100,5 +106,7 @@ resource "aws_s3_bucket_public_access_block" "assets" {
 }
 
 output "db_endpoint" { value = aws_db_instance.postgres.endpoint }
-output "redis_endpoint" { value = aws_elasticache_cluster.redis.cache_nodes[0].address }
+output "db_identifier" { value = aws_db_instance.postgres.identifier }
+output "redis_endpoint" { value = aws_elasticache_replication_group.redis.primary_endpoint_address }
 output "assets_bucket" { value = aws_s3_bucket.assets.id }
+output "kms_key_arn" { value = aws_kms_key.data.arn }
