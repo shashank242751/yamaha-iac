@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.6.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -52,6 +52,7 @@ module "network" {
 module "compute" {
   source             = "../../modules/compute"
   name_prefix        = local.name_prefix
+  aws_region         = var.aws_region
   vpc_id             = module.network.vpc_id
   public_subnet_ids  = module.network.public_subnet_ids
   private_subnet_ids = module.network.private_subnet_ids
@@ -87,6 +88,7 @@ module "ingestion" {
   source       = "../../modules/ingestion"
   name_prefix  = local.name_prefix
   alb_dns_name = module.compute.alb_dns_name
+  kms_key_arn  = module.data.kms_key_arn
   tags         = local.tags
 }
 
@@ -95,6 +97,9 @@ module "monitoring" {
   name_prefix        = local.name_prefix
   ecs_cluster_name   = module.compute.ecs_cluster_name
   ecs_service_name   = module.compute.ecs_service_name
+  db_identifier      = module.data.db_identifier
+  alb_arn_suffix     = module.compute.alb_arn_suffix
+  dlq_name           = module.ingestion.dlq_name
   alerts_topic_arn   = module.ingestion.alerts_topic_arn
   log_retention_days = var.log_retention_days
   tags               = local.tags
