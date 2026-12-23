@@ -62,19 +62,19 @@ Instead of copying and pasting code 4 times, all environments call these 6 reusa
 - **`modules/data/main.tf`**:
   - **KMS Key**: Encrypts the database and S3 files.
   - **RDS PostgreSQL**: Managed PostgreSQL 16 database with auto-managed master password in AWS Secrets Manager.
-  - **ElastiCache Redis**: In-memory cache for sessions, rate limiting, and Bull queues.
+  - **ElastiCache Redis**: Encrypted (at-rest & in-transit) Redis replication group with Multi-AZ failover in `stage`/`prod`.
   - **S3 Assets Bucket**: KMS-encrypted, private bucket for images and static files.
 - **`modules/edge/main.tf`**:
-  - **AWS WAFv2**: Web Application Firewall with IP rate limiting (blocks >2000 requests per 5 mins).
+  - **AWS WAFv2**: Web Application Firewall with IP rate limiting and AWS Managed Rules (Common + SQLi).
   - **CloudFront**: Global CDN in front of the ALB, enforcing HTTPS.
 - **`modules/ingestion/main.tf`**:
-  - **API Gateway (`POST /webhooks/crm/{region}`)**: Receives real-time product registration webhooks from regional CRMs (EU, Japan, Australia, Canada, US).
-  - **SQS Queue + Dead-Letter Queue (DLQ)**: Buffers batch CRM syncs and retries failures.
+  - **API Gateway (`POST /webhooks/registrations/{region}`)**: Receives real-time product registration webhooks from regional CRMs (EU, Japan, Australia, Canada, US).
+  - **SQS Queue + Dead-Letter Queue (DLQ)**: KMS-encrypted queues for batch CRM syncs and failure retries.
   - **EventBridge Rule**: Triggers scheduled batch syncs every 15 minutes.
   - **SNS Topic**: Sends alerts to admins (e.g., low voucher inventory or high CPU).
 - **`modules/monitoring/main.tf`**:
   - **CloudWatch Log Group**: Stores ECS container logs (retention: 7 days in `dev` up to 90 days in `prod`).
-  - **CloudWatch Alarm**: Triggers an SNS alert if ECS CPU exceeds 80%.
+  - **CloudWatch Alarms**: Triggers SNS alerts for ECS high CPU, RDS high CPU, ALB 5xx errors, and SQS DLQ depth.
 
 ### 3. `environments/<env>/` (`dev`, `test`, `stage`, `prod`)
 Each environment folder has the exact same 4 files:
